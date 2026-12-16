@@ -79,4 +79,3 @@ Verilog · Gowin EDA · Icarus Verilog / Verilator · GTKWave · cocotb · RISC-
 ## Author
 
 **Alex Marfo Appiah (Lexis)**, Computer Engineering, KNUST, Ghana
-Interests: computer architecture, hardware accelerators, embedded systems
