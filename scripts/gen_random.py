@@ -24,9 +24,23 @@ def main():
     lines = ["        lui x31, 0x10010"]
     for r in range(1, 31):                     # random starting values
         lines.append(f"        li x{r}, {rng.randint(-2**31, 2**31 - 1)}")
+    label = 0
     for _ in range(300):
         kind = rng.random()
-        if kind < 0.4:
+        if kind < 0.06:                         # forward branch over 1-3 instructions
+            br = rng.choice(["beq", "bne", "blt", "bge", "bltu", "bgeu"])
+            skip = rng.randint(1, 3)
+            lines.append(f"        {br} {regs()}, {regs()}, L{label}")
+            for _ in range(skip):
+                lines.append(f"        add {regs()}, {regs()}, {regs()}")
+            lines.append(f"L{label}:")
+            label += 1
+        elif kind < 0.08:                       # jal forward, link in a random register
+            lines.append(f"        jal {regs()}, L{label}")
+            lines.append(f"        addi {regs()}, {regs()}, 1")
+            lines.append(f"L{label}:")
+            label += 1
+        elif kind < 0.4:
             lines.append(f"        {rng.choice(R_OPS)} {regs()}, {regs()}, {regs()}")
         elif kind < 0.65:
             lines.append(f"        {rng.choice(I_OPS)} {regs()}, {regs()}, {rng.randint(-2048, 2047)}")

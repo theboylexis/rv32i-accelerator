@@ -1,6 +1,7 @@
 // tb_core.v - self-checking testbench for the RV32I core
 // Usage (Icarus):
-//   iverilog -g2012 -o sim tb/tb_core.v rtl/*.v
+//   iverilog -g2012 -o sim tb/tb_core.v rtl/*.v                 (single-cycle core)
+//   iverilog -g2012 -DPIPELINED -o sim tb/tb_core.v rtl/*.v     (5-stage pipeline)
 //   vvp sim +HEX=sw/tests/prog1_alu.hex +EXP=sw/tests/prog1_alu.exp
 // +HEX : program as hex words, one per line (RARS "Hexadecimal Text" dump)
 // +EXP : expected registers, lines like "@03 00000011" (register 3 = 0x11).
@@ -15,7 +16,11 @@ module tb_core;
     wire [31:0] pc;
     wire        halted;
 
+`ifdef PIPELINED
+    rv32i_pipelined    dut (.clk(clk), .rst(rst), .pc_out(pc), .halted(halted));
+`else
     rv32i_single_cycle dut (.clk(clk), .rst(rst), .pc_out(pc), .halted(halted));
+`endif
 
     reg [1023:0] hexfile, expfile, vcdfile;
     reg [31:0]   exp_regs [0:31];
@@ -48,6 +53,10 @@ module tb_core;
         @(negedge clk);
 
         $display("---- finished after %0d cycles, pc = 0x%08h ----", cycles, pc);
+`ifdef PIPELINED
+        $display("instructions retired = %0d, cycles = %0d, CPI = %0.2f",
+                 dut.instret_count, dut.cycle_count, $itor(dut.cycle_count) / $itor(dut.instret_count));
+`endif
         for (i = 0; i < 32; i = i + 1)
             $display("x%-2d = 0x%08h (%0d)", i, dut.u_rf.regs[i], $signed(dut.u_rf.regs[i]));
 
