@@ -4,7 +4,7 @@
 // testbench (it writes directly into u_imem.mem).
 module imem #(
     parameter BASE      = 32'h0040_0000,
-    parameter DEPTH     = 1024,              // words (4 KiB)
+    parameter DEPTH     = 4096,              // words (16 KiB)
     parameter INIT_FILE = ""
 ) (
     input  wire [31:0] addr,

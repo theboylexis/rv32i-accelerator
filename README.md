@@ -33,7 +33,7 @@ Every layer is built here, from the model down to the RTL, so that the effect of
 |---|-----------|--------|-----------|
 | M0 | 8-bit CPU (predecessor) | ✅ 2026 | Runs on the Tang Nano 20K ([FPGA-Synthesizable-8Bit-CPU](https://github.com/theboylexis/FPGA-Synthesizable-8Bit-CPU)) |
 | M0.5 | Single-cycle RV32I core | ✅ Dec 2026 | All 37 base instructions; passes the RARS programs, a full-ISA test and 50 random programs against a golden model |
-| M1 | 5-stage pipelined RV32I core | 🟡 Pipeline done in simulation (Dec 2026); riscv-tests, riscv-formal and FPGA run next | Passes the official `riscv-tests`; hazards and forwarding handled; `riscv-formal` checks pass |
+| M1 | 5-stage pipelined RV32I core | 🟡 Pipeline passes all 41 official rv32ui riscv-tests in simulation (Dec 2026); riscv-formal and FPGA run next | Passes the official `riscv-tests`; hazards and forwarding handled; `riscv-formal` checks pass |
 | M2 | Custom MAC / matrix extension | Mar–Apr 2027 | New instructions in the custom-0 opcode space, with an int8 MAC unit and unit tests |
 | M3 | Compiler / runtime | May–Jun 2027 | A quantized model's layers are lowered to the custom instructions and run on the core |
 | M4 | Evaluation | Jun–Jul 2027 | Results table below filled in: cycles, speedup, LUT/FF/BSRAM/DSP use, Fmax |
@@ -57,6 +57,8 @@ Every layer is built here, from the model down to the RTL, so that the effect of
 - Tests: three programs first run in RARS (ALU, load/store, loop + call), `test_all.s` covering every base instruction, `hazards.s` targeting forwarding, load-use stalls, branch flushes and jumps, and randomly generated programs with branches and jumps (`scripts/gen_random.py`: 200 seeds, 0 failures on either core).
 - The tests catch deliberately injected bugs: turning off forwarding, the load-use stall, the WB→ID bypass or the branch flush each makes at least one test fail.
 
+**ISA compliance:** the official [riscv-tests](https://github.com/riscv-software-src/riscv-tests) rv32ui suite (41 tests: every base instruction, plus `simple`, `ld_st`, `st_ld` and `fence`) passes on both cores. `sw/riscv-tests/env/riscv_test.h` is a minimal environment that replaces the usual CSR-based one: a test passes when it reaches `ecall` with `gp` = 1, and a failure leaves the failing test number in `gp`. `fence_i` (self-modifying code) and `ma_data` (misaligned access) are skipped, as this core supports neither. Prebuilt tests are in `sw/riscv-tests/hex/`; `scripts/build_riscv_tests.sh` rebuilds them.
+
 **Pipeline (`rtl/rv32i_pipelined.v`):** IF/ID/EX/MEM/WB with forwarding from EX/MEM and MEM/WB, a WB→ID register-file bypass, one-cycle load-use stall, branches and jumps resolved in EX (predict not taken, two-instruction flush), and `ecall` draining the pipeline before halting. Cycle and retired-instruction counters report CPI:
 
 | Program | Instructions | Cycles | CPI |
@@ -71,7 +73,6 @@ Cycles include the 4-cycle pipeline fill; the loop program pays the two-cycle pe
 **Planned:**
 
 - **Unit tests:** cocotb testbenches for each module (ALU, register file, hazard unit, MAC unit)
-- **ISA compliance:** official `riscv-tests` suite
 - **Formal:** `riscv-formal` checks on the core
 - **On hardware:** every milestone is demonstrated on the Tang Nano 20K, not only in simulation
 
@@ -92,8 +93,8 @@ rv32i-accelerator/
 
 Install [Icarus Verilog](https://bleyer.org/icarus/) (the Windows installer includes GTKWave), then from the repo folder:
 
-- **Windows:** `run_tests.bat` (runs every test on both cores)
-- **Linux / WSL:** `make test`, and `make random` with a RISC-V GNU assembler installed
+- **Windows:** `run_tests.bat` (project tests on both cores) and `run_riscv_tests.bat` (official riscv-tests on both cores)
+- **Linux / WSL:** `make test`, `make riscv-tests`, and `make random` with a RISC-V GNU assembler installed
 
 Each test prints `PASS` or the registers that differ. Add `+VCD=wave.vcd` to a `vvp` command to get a waveform for GTKWave.
 

@@ -6,6 +6,7 @@
 // +HEX : program as hex words, one per line (RARS "Hexadecimal Text" dump)
 // +EXP : expected registers, lines like "@03 00000011" (register 3 = 0x11).
 //        Registers not listed are not checked.
+// +DATA: optional initial data memory contents (hex words from 0x10010000)
 // +VCD : also write a waveform file (open it in GTKWave)
 `timescale 1ns/1ps
 module tb_core;
@@ -22,7 +23,7 @@ module tb_core;
     rv32i_single_cycle dut (.clk(clk), .rst(rst), .pc_out(pc), .halted(halted));
 `endif
 
-    reg [1023:0] hexfile, expfile, vcdfile;
+    reg [1023:0] hexfile, expfile, vcdfile, datafile;
     reg [31:0]   exp_regs [0:31];
     integer i, cycles, errors;
 
@@ -32,6 +33,7 @@ module tb_core;
             $finish;
         end
         $readmemh(hexfile, dut.u_imem.mem);
+        if ($value$plusargs("DATA=%s", datafile)) $readmemh(datafile, dut.u_dmem.mem);
 
         if ($value$plusargs("VCD=%s", vcdfile)) begin
             $dumpfile(vcdfile);
