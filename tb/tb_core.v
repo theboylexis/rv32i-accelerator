@@ -18,13 +18,16 @@ module tb_core;
     wire        halted;
 
 `ifdef PIPELINED
-    rv32i_pipelined    dut (.clk(clk), .rst(rst), .pc_out(pc), .halted(halted));
+    rv32i_pipelined    dut (.clk(clk), .rst(rst), .pc_out(pc), .halted(halted),
+                            .dbg_rs(5'd0), .dbg_rd());
 `else
-    rv32i_single_cycle dut (.clk(clk), .rst(rst), .pc_out(pc), .halted(halted));
+    rv32i_single_cycle dut (.clk(clk), .rst(rst), .pc_out(pc), .halted(halted),
+                            .dbg_rs(5'd0), .dbg_rd());
 `endif
 
     reg [1023:0] hexfile, expfile, vcdfile, datafile;
     reg [31:0]   exp_regs [0:31];
+    reg [31:0]   data_words [0:1023];
     integer i, cycles, errors;
 
     initial begin
@@ -33,7 +36,16 @@ module tb_core;
             $finish;
         end
         $readmemh(hexfile, dut.u_imem.mem);
-        if ($value$plusargs("DATA=%s", datafile)) $readmemh(datafile, dut.u_dmem.mem);
+        if ($value$plusargs("DATA=%s", datafile)) begin
+            for (i = 0; i < 1024; i = i + 1) data_words[i] = 32'd0;
+            $readmemh(datafile, data_words);
+            for (i = 0; i < 1024; i = i + 1) begin      // split words into the byte lanes
+                dut.u_dmem.lane0[i] = data_words[i][7:0];
+                dut.u_dmem.lane1[i] = data_words[i][15:8];
+                dut.u_dmem.lane2[i] = data_words[i][23:16];
+                dut.u_dmem.lane3[i] = data_words[i][31:24];
+            end
+        end
 
         if ($value$plusargs("VCD=%s", vcdfile)) begin
             $dumpfile(vcdfile);

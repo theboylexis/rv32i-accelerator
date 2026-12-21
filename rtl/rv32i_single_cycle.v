@@ -4,12 +4,16 @@
 // The pipelined core (M1) will split this same datapath into 5 stages.
 module rv32i_single_cycle #(
     parameter RESET_PC  = 32'h0040_0000,
-    parameter IMEM_FILE = ""
+    parameter IMEM_FILE  = "",
+    parameter IMEM_DEPTH = 4096,     // words
+    parameter DMEM_DEPTH = 1024      // words
 ) (
     input  wire        clk,
     input  wire        rst,
     output wire [31:0] pc_out,
-    output wire        halted      // high once ecall/ebreak or a jump-to-self is reached
+    output wire        halted,
+    input  wire [4:0]  dbg_rs,      // debug: register to read out (FPGA LEDs)
+    output wire [31:0] dbg_rd      // high once ecall/ebreak or a jump-to-self is reached
 );
     // ---------------- fetch ----------------
     wire [31:0] pc, pc_next, instr;
@@ -19,7 +23,7 @@ module rv32i_single_cycle #(
         .clk(clk), .rst(rst), .pc_next(pc_next), .pc(pc)
     );
 
-    imem #(.BASE(RESET_PC), .INIT_FILE(IMEM_FILE)) u_imem (
+    imem #(.BASE(RESET_PC), .DEPTH(IMEM_DEPTH), .INIT_FILE(IMEM_FILE)) u_imem (
         .addr(pc), .instr(instr)
     );
 
@@ -43,7 +47,8 @@ module rv32i_single_cycle #(
 
     regfile u_rf (
         .clk(clk), .we(reg_write & ~halted), .rs1(rs1), .rs2(rs2), .rd(rd),
-        .wd(wb_data), .rd1(rs1_data), .rd2(rs2_data)
+        .wd(wb_data), .rd1(rs1_data), .rd2(rs2_data),
+        .dbg_rs(dbg_rs), .dbg_rd(dbg_rd)
     );
 
     immgen u_imm (.instr(instr), .imm(imm));
@@ -63,7 +68,7 @@ module rv32i_single_cycle #(
 
     // ---------------- memory ----------------
     wire [31:0] mem_rdata;
-    dmem u_dmem (
+    dmem #(.DEPTH(DMEM_DEPTH)) u_dmem (
         .clk(clk), .mem_read(mem_read), .mem_write(mem_write & ~halted), .funct3(funct3),
         .addr(alu_y), .wdata(rs2_data), .rdata(mem_rdata)
     );

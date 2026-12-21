@@ -18,12 +18,16 @@
 // Reuses the single-cycle core's modules (control, alu, immgen, regfile, ...).
 module rv32i_pipelined #(
     parameter RESET_PC  = 32'h0040_0000,
-    parameter IMEM_FILE = ""
+    parameter IMEM_FILE  = "",
+    parameter IMEM_DEPTH = 4096,     // words
+    parameter DMEM_DEPTH = 1024      // words
 ) (
     input  wire        clk,
     input  wire        rst,
     output wire [31:0] pc_out,
-    output wire        halted
+    output wire        halted,
+    input  wire [4:0]  dbg_rs,      // debug: register to read out (FPGA LEDs)
+    output wire [31:0] dbg_rd
 );
     localparam NOP = 32'h0000_0013;   // addi x0, x0, 0
 
@@ -41,7 +45,7 @@ module rv32i_pipelined #(
     reg  [31:0] pc;
     wire [31:0] if_instr;
 
-    imem #(.BASE(RESET_PC), .INIT_FILE(IMEM_FILE)) u_imem (.addr(pc), .instr(if_instr));
+    imem #(.BASE(RESET_PC), .DEPTH(IMEM_DEPTH), .INIT_FILE(IMEM_FILE)) u_imem (.addr(pc), .instr(if_instr));
 
     always @(posedge clk) begin
         if (rst)             pc <= RESET_PC;
@@ -90,7 +94,8 @@ module rv32i_pipelined #(
 
     regfile u_rf (
         .clk(clk), .we(w_we), .rs1(d_rs1), .rs2(d_rs2), .rd(w_rd),
-        .wd(w_data), .rd1(rf_rd1), .rd2(rf_rd2)
+        .wd(w_data), .rd1(rf_rd1), .rd2(rf_rd2),
+        .dbg_rs(dbg_rs), .dbg_rd(dbg_rd)
     );
 
     // WB->ID bypass: the register file is written at the end of this cycle,
@@ -189,7 +194,7 @@ module rv32i_pipelined #(
     // MEM stage
     // ==================================================================
     wire [31:0] m_mem_data;
-    dmem u_dmem (
+    dmem #(.DEPTH(DMEM_DEPTH)) u_dmem (
         .clk(clk), .mem_read(m_mem_read), .mem_write(m_mem_write), .funct3(m_funct3),
         .addr(m_alu_y), .wdata(m_rs2_data), .rdata(m_mem_data)
     );

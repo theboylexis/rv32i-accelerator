@@ -84,10 +84,14 @@ rv32i-accelerator/
 ├── tb/          # testbenches
 ├── sw/tests/    # test programs (.s) with machine code (.hex) and expected registers (.exp)
 ├── scripts/     # golden-model ISS, random test generator, assembler helper
-├── fpga/        # Tang Nano 20K constraints and build scripts (Gowin)
+├── fpga/        # Tang Nano 20K top level, pins, timing, self-test programs (see fpga/README.md)
 ├── docs/        # design notes, diagrams, results
 └── README.md
 ```
+
+## On the FPGA
+
+`fpga/` runs either core on the Tang Nano 20K with a self-checking program; all six LEDs light when it passes. Steps for Gowin EDA are in [fpga/README.md](fpga/README.md). Resource use and Fmax go in the results table once measured.
 
 ## Run it
 

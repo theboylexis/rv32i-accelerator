@@ -1,7 +1,7 @@
 // imem.v - instruction memory (read-only, combinational read)
 // One 32-bit word per entry. The word index is (addr - BASE) / 4.
-// Load a program with $readmemh, either through INIT_FILE or from the
-// testbench (it writes directly into u_imem.mem).
+// In simulation the testbench loads programs straight into u_imem.mem.
+// On the FPGA the program is built into the bitstream through INIT_FILE.
 module imem #(
     parameter BASE      = 32'h0040_0000,
     parameter DEPTH     = 4096,              // words (16 KiB)
@@ -17,8 +17,11 @@ module imem #(
 
     integer i;
     initial begin
-        for (i = 0; i < DEPTH; i = i + 1) mem[i] = 32'h0000_0013; // nop (addi x0,x0,0)
-        if (INIT_FILE != "") $readmemh(INIT_FILE, mem);
+        if (INIT_FILE != "") begin
+            $readmemh(INIT_FILE, mem);
+        end else begin
+            for (i = 0; i < DEPTH; i = i + 1) mem[i] = 32'h0000_0013; // nop (addi x0,x0,0)
+        end
     end
 
     assign instr = mem[offset[AW+1:2]];
