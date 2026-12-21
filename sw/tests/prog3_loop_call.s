@@ -8,5 +8,4 @@ loop:   add  x5, x5, x6      # sum += i
         jal  x1, double      # call double(a0)
 end:    jal  x0, end
 double: add  x10, x10, x10   # a0 = a0 * 2
-        add  x10, x10, x10
         jalr x0, x1, 0       # return
