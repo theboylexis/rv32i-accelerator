@@ -93,6 +93,19 @@ rv32i-accelerator/
 
 `fpga/` runs either core on the Tang Nano 20K with a self-checking program; all six LEDs light when it passes. Steps for Gowin EDA are in [fpga/README.md](fpga/README.md). Resource use and Fmax go in the results table once measured.
 
+### Tang Nano 20K results (GW2AR-18, Gowin V1.9.12.03, 27 MHz clock)
+
+| | Single-cycle | Pipelined |
+|---|---|---|
+| Logic (LUT+ALU+SSRAM) | 2,930 (15%) | 1,939 (10%) |
+| Registers | 70 | 494 |
+| Block RAM | 1 pROM | 6 SDPB + 1 pROM |
+| Fmax | 30.0 MHz | 46.4 MHz |
+| Board self-test | PASS | PASS |
+
+Pipelining raises Fmax 1.55×, but net speedup depends on CPI: 1.12× on test_all,
+0.92× on the branch-heavy loop (2-cycle branch flush).
+
 ## Run it
 
 Install [Icarus Verilog](https://bleyer.org/icarus/) (the Windows installer includes GTKWave), then from the repo folder:
