@@ -1,4 +1,4 @@
-]# rv32i-accelerator
+# rv32i-accelerator
 
 **A RISC-V core with a custom ML accelerator, built and measured on a Tang Nano 20K FPGA.**
 
