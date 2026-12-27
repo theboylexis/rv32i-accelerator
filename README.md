@@ -1,4 +1,4 @@
-# rv32i-accelerator
+]# rv32i-accelerator
 
 **A RISC-V core with a custom ML accelerator, built and measured on a Tang Nano 20K FPGA.**
 
@@ -33,7 +33,7 @@ Every layer is built here, from the model down to the RTL, so that the effect of
 |---|-----------|--------|-----------|
 | M0 | 8-bit CPU (predecessor) | ✅ 2026 | Runs on the Tang Nano 20K ([FPGA-Synthesizable-8Bit-CPU](https://github.com/theboylexis/FPGA-Synthesizable-8Bit-CPU)) |
 | M0.5 | Single-cycle RV32I core | ✅ Dec 2026 | All 37 base instructions; passes the RARS programs, a full-ISA test and 50 random programs against a golden model |
-| M1 | 5-stage pipelined RV32I core | 🟡 Pipeline passes all 41 official rv32ui riscv-tests in simulation (Dec 2026); riscv-formal and FPGA run next | Passes the official `riscv-tests`; hazards and forwarding handled; `riscv-formal` checks pass |
+| M1 | 5-stage pipelined RV32I core | 🟡 Passes all 41 official rv32ui riscv-tests and the Tang Nano 20K board self-test (Dec 2026; Fmax 46.4 MHz); riscv-formal next | Passes the official `riscv-tests`; hazards and forwarding handled; `riscv-formal` checks pass |
 | M2 | Custom MAC / matrix extension | Mar–Apr 2027 | New instructions in the custom-0 opcode space, with an int8 MAC unit and unit tests |
 | M3 | Compiler / runtime | May–Jun 2027 | A quantized model's layers are lowered to the custom instructions and run on the core |
 | M4 | Evaluation | Jun–Jul 2027 | Results table below filled in: cycles, speedup, LUT/FF/BSRAM/DSP use, Fmax |
@@ -91,7 +91,7 @@ rv32i-accelerator/
 
 ## On the FPGA
 
-`fpga/` runs either core on the Tang Nano 20K with a self-checking program; all six LEDs light when it passes. Steps for Gowin EDA are in [fpga/README.md](fpga/README.md). Resource use and Fmax go in the results table once measured.
+`fpga/` runs either core on the Tang Nano 20K with a self-checking program; all six LEDs light when it passes. Steps for Gowin EDA are in [fpga/README.md](fpga/README.md). Both cores pass on the board; measured resource use and Fmax are below.
 
 ### Tang Nano 20K results (GW2AR-18, Gowin V1.9.12.03, 27 MHz clock)
 
