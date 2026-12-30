@@ -130,4 +130,3 @@ Verilog · Gowin EDA · Icarus Verilog / Verilator · GTKWave · cocotb · RISC-
 ## Author
 
 **Alex Marfo Appiah**
-Computer Engineering, KNUST, Ghana
